@@ -69,7 +69,7 @@
          jackson-core/databind 2.21.4 has HIGH CVEs fixed in 2.21.7.
          Import both Jackson BOMs ahead of spring-boot-dependencies so the whole Jackson 2 and 3 lines move. -->
     <jackson2.version>2.21.8</jackson2.version>
-    <jackson3.version>3.1.8</jackson3.version>
+    <jackson3.version>3.1.9</jackson3.version>
     <mockito.version>5.23.0</mockito.version>
     <!-- Kept for Surefire @{argLine} late replacement in module POMs. -->
     <argLine></argLine>
