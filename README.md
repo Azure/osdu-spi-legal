@@ -9,6 +9,9 @@
 
 Legal manages legal tags: the named compliance rules (data type, origin country, contract, expiration) that a record of raw or source data must carry before it can be stored.
 
+> [!NOTE]
+> Version 2.0.0 aligns version numbers across the OSDU SPI service repositories. The major bump does not by itself mark a breaking change.
+
 ## At a glance
 
 | | |
