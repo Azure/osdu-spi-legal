@@ -51,6 +51,15 @@ import static org.opengroup.osdu.legal.Constants.LEGAL_QUERY_API_FREE_TEXT_ATTRI
 @Service
 public class LegalTagService {
 
+  private static final Pattern BRACKETED_QUERY_PATTERN = Pattern.compile("\\[([^]]*)");
+
+  private enum QueryOperator {
+    UNION, INTERSECTION, ADD
+  }
+
+  private record QueryOperatorSelection(QueryOperator operator, String name) {
+  }
+
   PersistenceExceptionToAppExceptionMapper exceptionMapper;
   private final ILegalTagRepositoryFactory repositories;
   private final LegalTagConstraintValidator validator;
@@ -314,81 +323,74 @@ public class LegalTagService {
   }
 
   private Collection<LegalTag> readInputAndSearch(QueryLegalTag searchQuery, Collection<LegalTag> legalTags) {
-
     List<String> queryList = searchQuery.getQueryList();
     int limit = searchQuery.getLimit();
-    List<String> operatorList = searchQuery.getOperatorList();
-    boolean intersection = false;
-    boolean union = true;
-    String first;
+    QueryOperatorSelection operatorSelection = resolveQueryOperator(searchQuery.getOperatorList());
 
-    Collection<LegalTag> matchedTagList = null;
-    ArrayList<Collection<LegalTag>> matchTagArrayList = new ArrayList<>();
+    List<Collection<LegalTag>> matchTagArrayList = new ArrayList<>();
 
     log.debug(String.format("DEBUG readInputAndSearch Search query %s %d", searchQuery.toString(), limit));
 
-    String extractedSearchQuery = null;
-
-    if (operatorList == null || operatorList.isEmpty()) {
-      intersection = false;
-      union = true;
-      first = LEGAL_QUERY_API_UNION_OPERATOR;
-      log.debug("empty operator");
-    } else {
-      first = operatorList.iterator().next();
-      if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_INTERSECTION_OPERATOR)) {
-        intersection = true;
-        union = false;
-      } else if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_UNION_OPERATOR)) {
-        intersection = false;
-        union = true;
-      } else if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_ADD_OPERATOR)) {
-        intersection = false;
-        union = false;
-      } else {
-        log.info(String.format("invalid operator %s", first));
-        throw new AppException(HttpStatus.SC_BAD_REQUEST, "Error parsing operator list",
-            "Error parsing operator list, expected intersection or union");
-      }
-    }
-
-    ListIterator<String> queryListIt = queryList.listIterator();
-
-    while (queryListIt.hasNext()) {
-
-      extractedSearchQuery = queryListIt.next();
-      if (extractedSearchQuery == null) {
+    for (String query : queryList) {
+      if (query == null) {
         throw new AppException(HttpStatus.SC_BAD_REQUEST, "Null Search Query", "Error Null Search Query");
       }
-      Matcher m = Pattern.compile("\\[([^]]*)").matcher(extractedSearchQuery);
-      while (m.find()) {
+      String extractedSearchQuery = extractBracketedQuery(query);
+      matchTagArrayList.add(parseInputAndSearch(extractedSearchQuery, legalTags));
+    }
 
-        extractedSearchQuery = m.group(1);
+    return combineMatchedTags(operatorSelection, matchTagArrayList);
+  }
+
+  private QueryOperatorSelection resolveQueryOperator(List<String> operatorList) {
+    if (operatorList == null || operatorList.isEmpty()) {
+      log.debug("empty operator");
+      return new QueryOperatorSelection(QueryOperator.UNION, LEGAL_QUERY_API_UNION_OPERATOR);
+    }
+    String first = operatorList.iterator().next();
+    if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_INTERSECTION_OPERATOR)) {
+      return new QueryOperatorSelection(QueryOperator.INTERSECTION, first);
+    }
+    if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_UNION_OPERATOR)) {
+      return new QueryOperatorSelection(QueryOperator.UNION, first);
+    }
+    if (StringUtils.containsAnyIgnoreCase(first, LEGAL_QUERY_API_ADD_OPERATOR)) {
+      return new QueryOperatorSelection(QueryOperator.ADD, first);
+    }
+    log.info(String.format("invalid operator %s", first));
+    throw new AppException(HttpStatus.SC_BAD_REQUEST, "Error parsing operator list",
+        "Error parsing operator list, expected intersection or union");
+  }
+
+  private static String extractBracketedQuery(String query) {
+    String extracted = query;
+    Matcher m = BRACKETED_QUERY_PATTERN.matcher(extracted);
+    while (m.find()) {
+      extracted = m.group(1);
+    }
+    return extracted;
+  }
+
+  private Collection<LegalTag> combineMatchedTags(
+      QueryOperatorSelection operatorSelection, List<Collection<LegalTag>> matchTagArrayList) {
+    return switch (operatorSelection.operator()) {
+      case UNION -> {
+        log.info(String.format("union %s", operatorSelection.name()));
+        yield matchTagArrayList.stream().flatMap(Collection::stream)
+            .collect(Collectors.toMap(LegalTag::getName, Function.identity(), (existing, replacement) -> existing))
+            .values();
       }
-      matchedTagList = parseInputAndSearch(extractedSearchQuery, legalTags);
-      matchTagArrayList.add(matchedTagList);
-    }
-
-    if (union) {
-      log.info(String.format("union %s", first));
-      return matchTagArrayList.stream().flatMap(Collection::stream)
-          .collect(Collectors.toMap(LegalTag::getName, Function.identity(), (existing, replacement) -> existing))
-          .values();
-    } else if (intersection) {
-
-      List<LegalTag> allTags = matchTagArrayList.stream().flatMap(Collection::stream).toList();
-
-      return allTags.stream()
-          .collect(Collectors.groupingBy(LegalTag::getName))
-          .entrySet().stream()
-          .filter(entry -> entry.getValue().size() > 1)
-          .flatMap(entry -> entry.getValue().stream().limit(1))
-          .toList();
-
-    } else { // return add
-      return matchTagArrayList.stream().flatMap(Collection::stream).toList();
-    }
-
+      case INTERSECTION -> {
+        List<LegalTag> allTags = matchTagArrayList.stream().flatMap(Collection::stream).toList();
+        yield allTags.stream()
+            .collect(Collectors.groupingBy(LegalTag::getName))
+            .entrySet().stream()
+            .filter(entry -> entry.getValue().size() > 1)
+            .flatMap(entry -> entry.getValue().stream().limit(1))
+            .toList();
+      }
+      case ADD -> matchTagArrayList.stream().flatMap(Collection::stream).toList();
+    };
   }
 
   private Collection<LegalTag> parseInputAndSearch(
