@@ -300,6 +300,14 @@ public class GlobalExceptionMapperTests {
 	}
 
 	@Test
+	public void should_returnInvalidValue_when_shortJsonReasonMatchesFallbackRules() {
+		assertEquals("invalid value", GlobalExceptionMapper.shortJsonReason("Cannot deserialize value"));
+		assertEquals("invalid value", GlobalExceptionMapper.shortJsonReason("Unexpected com.example.Dto"));
+		assertEquals("invalid value", GlobalExceptionMapper.shortJsonReason("x".repeat(161)));
+		assertEquals("plain short detail", GlobalExceptionMapper.shortJsonReason("plain   short\ndetail"));
+	}
+
+	@Test
 	public void should_returnBadRequest_when_UnrecognizedPropertyExceptionIsCaptured() {
 		UnrecognizedPropertyException unrecognizedPropertyException = mock(UnrecognizedPropertyException.class);
 		when(unrecognizedPropertyException.getMessage()).thenReturn("Unrecognized exception");
