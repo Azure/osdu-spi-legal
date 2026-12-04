@@ -64,6 +64,7 @@ public class GlobalExceptionMapper extends ResponseEntityExceptionHandler {
 	private static final Gson gson = new Gson();
 	private static final Pattern UNRECOGNIZED_FIELD = Pattern.compile("Unrecognized (?:field|property) \"([^\"]+)\"");
 	private static final Pattern JAVA_TYPE = Pattern.compile("(?:[a-z_][a-z0-9_]*\\.)+[A-Za-z_][A-Za-z0-9_$.<>]*");
+	private static final String INVALID_VALUE = "invalid value";
 
 	@Inject
 	private JaxRsDpsLog jaxRsDpsLogger;
@@ -222,13 +223,13 @@ public class GlobalExceptionMapper extends ResponseEntityExceptionHandler {
 		}
 		if (containsAny(detail, "not a valid", "Unexpected token", "Cannot deserialize", "Cannot construct",
 				"Cannot map")) {
-			return "invalid value";
+			return INVALID_VALUE;
 		}
 		if (JAVA_TYPE.matcher(detail).find()) {
-			return "invalid value";
+			return INVALID_VALUE;
 		}
 		String oneLine = detail.replaceAll("\\s+", " ").trim();
-		return oneLine.length() > 160 ? "invalid value" : oneLine;
+		return oneLine.length() > 160 ? INVALID_VALUE : oneLine;
 	}
 
 	private static boolean containsAny(String detail, String... needles) {
