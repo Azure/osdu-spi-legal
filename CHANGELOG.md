@@ -1,5 +1,15 @@
 # Changelog
 
+## [2.0.1](https://github.com/Azure/osdu-spi-legal/compare/v2.0.0...v2.0.1) (2026-12-18)
+
+
+### 🔧 Miscellaneous
+
+* Sync template updates ([d782c4f](https://github.com/Azure/osdu-spi-legal/commit/d782c4fdfdb7cc28d6df6ba03a9e645aa61dc72d))
+* Sync template updates ([73218d7](https://github.com/Azure/osdu-spi-legal/commit/73218d79df6d29daae88d63528a51f9bbb14444c))
+* **template-sync:** Sync template updates (updated 2026-12-12) ([11d5740](https://github.com/Azure/osdu-spi-legal/commit/11d574084967a61fec701bbf16776cac7325c392))
+* **template-sync:** Sync template updates (updated 2026-12-18) ([1454195](https://github.com/Azure/osdu-spi-legal/commit/14541957dc967400e2d639f8a7de4f91dbe8a1a6))
+
 ## [2.0.0](https://github.com/Azure/osdu-spi-legal/compare/v1.2.2...v2.0.0) (2026-12-01)
 
 
