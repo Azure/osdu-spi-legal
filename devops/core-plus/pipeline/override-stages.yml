@@ -9,6 +9,12 @@ cimpl-containerize-cronjob-gitlab:
     CIMPL_IMAGE_NAME: "$CIMPL_LEGALSTATUS_IMAGE_NAME"
     CIMPL_BUILD_PATH: "devops/core-plus/bootstrap_legalstatus_update/Dockerfile"
 
+cimpl-cronjob-container-scanning:
+  extends: cimpl-container-scanning
+  needs: ["cimpl-containerize-cronjob-gitlab"]
+  variables:
+    CIMPL_IMAGE_NAME: "$CIMPL_LEGALSTATUS_IMAGE_NAME"
+
 cimpl-helm-charts-gitlab:
   before_script:
     - helm registry login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY

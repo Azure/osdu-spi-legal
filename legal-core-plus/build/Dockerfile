@@ -1,4 +1,4 @@
-FROM azul/zulu-openjdk:25.0.4.1-jre
+FROM azul/zulu-openjdk:25.0.5.1-jre
 WORKDIR /app
 ARG PROVIDER_NAME
 ENV PROVIDER_NAME core-plus
