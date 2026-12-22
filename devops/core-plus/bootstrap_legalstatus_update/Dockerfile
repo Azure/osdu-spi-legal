@@ -1,6 +1,6 @@
-FROM alpine:latest
+FROM alpine:3.25.0
 WORKDIR /opt
-RUN apk update && \
+RUN apk upgrade --no-cache busybox busybox-binsh ssl_client && \
     apk add --no-cache bash jq curl ca-certificates
 COPY ./devops/core-plus/bootstrap_legalstatus_update/ /opt/
 RUN chmod +x update_legal_status.sh validate-env.sh
