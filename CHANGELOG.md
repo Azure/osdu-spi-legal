@@ -1,5 +1,34 @@
 # Changelog
 
+## [2.1.0](https://github.com/Azure/osdu-spi-legal/compare/v2.0.0...v2.1.0) (2026-12-22)
+
+
+### ✨ Features
+
+* Sync upstream changes from e6a322d4 ([a52113a](https://github.com/Azure/osdu-spi-legal/commit/a52113ab0016d4308a42ac3a0669b6dd2227991c))
+
+
+### 🔧 Miscellaneous
+
+* Generate filtered upstream tree ([e98ed52](https://github.com/Azure/osdu-spi-legal/commit/e98ed5209862d5bdc9178cd60fc5df20b61218e8))
+* Sync template updates ([ca584c2](https://github.com/Azure/osdu-spi-legal/commit/ca584c2599d2fa5dd7ae4f3fc1bf0ec44c465f99))
+* Sync template updates ([d782c4f](https://github.com/Azure/osdu-spi-legal/commit/d782c4fdfdb7cc28d6df6ba03a9e645aa61dc72d))
+* Sync template updates ([73218d7](https://github.com/Azure/osdu-spi-legal/commit/73218d79df6d29daae88d63528a51f9bbb14444c))
+* **template-sync:** Sync template updates (updated 2026-12-12) ([11d5740](https://github.com/Azure/osdu-spi-legal/commit/11d574084967a61fec701bbf16776cac7325c392))
+* **template-sync:** Sync template updates (updated 2026-12-18) ([1454195](https://github.com/Azure/osdu-spi-legal/commit/14541957dc967400e2d639f8a7de4f91dbe8a1a6))
+* **template-sync:** Sync template updates (updated 2026-12-21) ([b45df18](https://github.com/Azure/osdu-spi-legal/commit/b45df18b4b73b5fe4f9b91fd7ca8c4ea08536b99))
+
+
+### ♻️ Code Refactoring
+
+* Resolve High SonarCloud maintainability issues on new code ([498f9b1](https://github.com/Azure/osdu-spi-legal/commit/498f9b1cd12a5aaef446a6f6d51fd86d877379f0))
+
+
+### ⚙️ Continuous Integration
+
+* **sonar:** Enforce SonarCloud quality gate on merge requests ([e6a322d](https://github.com/Azure/osdu-spi-legal/commit/e6a322d47dc3024d5e28ef50b573f912b0bed5a9))
+* **sonar:** Enforce SonarCloud quality gate on merge requests ([7ba3bc9](https://github.com/Azure/osdu-spi-legal/commit/7ba3bc91901b02b440877dd532afde2c03a3ae3c))
+
 ## [2.0.0](https://github.com/Azure/osdu-spi-legal/compare/v1.2.2...v2.0.0) (2026-12-01)
 
 
