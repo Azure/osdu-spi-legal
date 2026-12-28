@@ -59,12 +59,12 @@
     <!-- Explicit dependencyManagement entries are required because this POM imports
          spring-boot-dependencies as a BOM (no spring-boot-starter-parent), so tomcat.version
          alone would not override managed versions. -->
-    <tomcat.version>11.0.27</tomcat.version>
+    <tomcat.version>11.0.30</tomcat.version>
     <!-- os-core-common 7.0.0 declares lettuce-core as provided; CVE-2025-58057 requires >= 7.5.2.RELEASE -->
     <lettuce.version>7.5.2.RELEASE</lettuce.version>
     <!-- lettuce-core 7.x requires Netty 4.2+.
          Stay on the patched 4.2.x line (4.2.18.Final, aligned with the other M28 services). -->
-    <netty.version>4.2.19.Final</netty.version>
+    <netty.version>4.2.22.Final</netty.version>
     <!-- Jackson 3 is the application JSON mapper. Jackson 2 still arrives transitively (swagger-core, drivers);
          jackson-core/databind 2.21.4 has HIGH CVEs fixed in 2.21.7.
          Import both Jackson BOMs ahead of spring-boot-dependencies so the whole Jackson 2 and 3 lines move. -->
@@ -87,6 +87,23 @@
 
   <dependencyManagement>
     <dependencies>
+            <!-- Vulnerability-report remediation; bot-owned review required. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-actuator</artifactId>
+                <version>4.0.10</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-security</artifactId>
+                <version>4.0.11</version>
+            </dependency>
+            <dependency>
+                <groupId>org.springframework</groupId>
+                <artifactId>spring-beans</artifactId>
+                <version>7.0.11</version>
+            </dependency>
+
       <!-- BOMs listed in import-order precedence (Maven's "first declared wins" rule for BOMs):
         netty-bom first so it overrides Spring Boot's Netty 4.1.x with the 4.2.x line lettuce-core 7.5.2 requires (CVE-2025-58057 et al),
         Jackson 2 (com.fasterxml.jackson) and Jackson 3 (tools.jackson) BOMs next so they override Spring Boot's defaults
