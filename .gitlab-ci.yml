@@ -76,7 +76,17 @@ download_plugins:
 
   script:
     - mvn dependency:copy -DrepoUrl=$OSM_PACKAGE_REGISTRY_URL -Dartifact="org.opengroup.osdu:os-osm-postgres:$OSM_VERSION:jar:plugin" -Dtransitive=false -DoutputDirectory="./tmp"
-    - mvn dependency:copy -DrepoUrl=$OBM_PACKAGE_REGISTRY_URL -Dartifact="org.opengroup.osdu:os-obm-s3:$OBM_VERSION:jar:plugin" -Dtransitive=false -DoutputDirectory="./tmp"
+    # Rebuild the same plugin release; downloaded shaded JARs ignore host POM overrides.
+    - |
+      git -c credential.helper= -c http.extraHeader= clone --no-checkout https://community.opengroup.org/osdu/platform/system/lib/drivers/os-obm.git tmp/os-obm-source
+      git -C tmp/os-obm-source checkout --detach 58689884eb6e4d02c6978cc31db5cea89c4c4c42
+      test "$(git -C tmp/os-obm-source rev-parse HEAD)" = "58689884eb6e4d02c6978cc31db5cea89c4c4c42"
+      mvn --batch-mode --settings "$CI_PROJECT_DIR/.mvn/community-maven.settings.xml" -f tmp/os-obm-source/pom.xml -pl os-obm-s3 -am -Drevision=1.0.1 -Dhttpclient5.version=5.6.4 clean verify
+      plugin="$CI_PROJECT_DIR/tmp/os-obm-source/os-obm-s3/target/os-obm-s3-1.0.1-plugin.jar"
+      mkdir -p tmp/plugin-verification
+      (cd tmp/plugin-verification && jar --extract --file "$plugin" META-INF/maven/org.apache.httpcomponents.client5/httpclient5/pom.properties)
+      grep -Fx 'version=5.6.4' tmp/plugin-verification/META-INF/maven/org.apache.httpcomponents.client5/httpclient5/pom.properties
+      cp "$plugin" "$CI_PROJECT_DIR/tmp/os-obm-s3-1.0.1-plugin.jar"
     - mvn dependency:copy -DrepoUrl=$OQM_PACKAGE_REGISRTY_URL -Dartifact="org.opengroup.osdu:os-oqm-rabbitmq:$OQM_VERSION:jar:plugin" -Dtransitive=false -DoutputDirectory="./tmp"
 
   only:

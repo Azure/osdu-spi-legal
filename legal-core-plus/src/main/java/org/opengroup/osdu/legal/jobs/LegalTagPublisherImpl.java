@@ -21,6 +21,8 @@ import static java.util.Arrays.asList;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
+import com.google.gson.JsonPrimitive;
+import com.google.gson.JsonSerializer;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -67,7 +69,6 @@ public class LegalTagPublisherImpl implements ILegalTagPublisher {
     attributes.put(DpsHeaders.CORRELATION_ID, headers.getCorrelationId());
 
     OqmMessage oqmMessage = OqmMessage.builder().data(json).attributes(attributes).build();
-
     driver.publish(oqmMessage, oqmTopic, oqmDestination);
 
     auditLogger.publishedStatusChangeSuccess(
@@ -76,7 +77,12 @@ public class LegalTagPublisherImpl implements ILegalTagPublisher {
   }
 
   private String generatePubSubMessage(StatusChangedTags statusChangedTags) {
-    Gson gson = new GsonBuilder().create();
+    // StatusChangedTag declares its status as raw Enum. Serialize its wire value
+    // explicitly instead of reflecting into java.lang.Enum on supported JDKs.
+    Gson gson = new GsonBuilder()
+        .registerTypeAdapter(Enum.class,
+            (JsonSerializer<Enum<?>>) (value, type, context) -> new JsonPrimitive(value.name()))
+        .create();
     JsonElement statusChangedTagsJson = gson.toJsonTree(statusChangedTags, StatusChangedTags.class);
 
     return statusChangedTagsJson.toString();
